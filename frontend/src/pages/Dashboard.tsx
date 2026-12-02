@@ -119,6 +119,16 @@ export default function Dashboard() {
                     <Loading h={440} />
                   </div>
                 )}
+                {allPoints.data && (
+                  <MapSearch
+                    points={allPoints.data}
+                    onSelect={(p) => {
+                      // Pindah filter bila kecamatan berada di provinsi lain, lalu fokuskan titiknya
+                      if (f.provinsi && f.provinsi !== p.provinsi) f.setProvinsi(p.provinsi);
+                      f.setFocus({ lat: p.lat, lon: p.lon, label: p.kecamatan });
+                    }}
+                  />
+                )}
               </div>
             </Panel>
 
@@ -363,6 +373,129 @@ function RangeBar({
 }
 
 /* ---------- Peta ---------- */
+
+/** Kotak pencarian kecamatan di pojok kanan atas peta. */
+function MapSearch({ points, onSelect }: { points: Point[]; onSelect: (p: Point) => void }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+
+  const results = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (term.length < 2) return [];
+    const starts: Point[] = [];
+    const contains: Point[] = [];
+    for (const p of points) {
+      const name = p.kecamatan.toLowerCase();
+      if (name.startsWith(term)) starts.push(p);
+      else if (name.includes(term)) contains.push(p);
+      if (starts.length >= 8) break;
+    }
+    return [...starts, ...contains].slice(0, 8);
+  }, [q, points]);
+
+  const pick = (p: Point) => {
+    onSelect(p);
+    setQ(titleCase(p.kecamatan));
+    setOpen(false);
+  };
+
+  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      setActive((a) => Math.min(a + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((a) => Math.max(a - 1, 0));
+    } else if (e.key === "Enter" && results[active]) {
+      e.preventDefault();
+      pick(results[active]);
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  };
+
+  const showList = open && q.trim().length >= 2;
+
+  return (
+    <div
+      className="absolute right-3 top-3 z-[1001] w-[min(280px,calc(100%-72px))]"
+      // Cegah klik di kotak pencarian ikut memicu "cek lokasi" di peta
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onWheel={(e) => e.stopPropagation()}
+    >
+      <div className="relative">
+        <svg aria-hidden viewBox="0 0 20 20" className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3">
+          <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M13.2 13.2L17 17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+        <input
+          role="combobox"
+          aria-label="Cari kecamatan"
+          aria-expanded={showList}
+          aria-controls="hasil-cari-kecamatan"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setOpen(true);
+            setActive(0);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          onKeyDown={onKey}
+          placeholder="Cari kecamatan…"
+          className="h-9 w-full rounded-full border border-line bg-surface pl-8 pr-8 text-[13px] text-ink shadow-[0_4px_14px_rgba(16,40,80,0.14)] outline-none transition-colors placeholder:text-ink-3 focus:border-brand-500"
+        />
+        {q && (
+          <button
+            type="button"
+            aria-label="Hapus pencarian"
+            onClick={() => {
+              setQ("");
+              setOpen(false);
+            }}
+            className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-line-2 hover:text-ink"
+          >
+            <svg aria-hidden viewBox="0 0 20 20" className="h-3 w-3">
+              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+        )}
+      </div>
+      {showList && (
+        <ul
+          id="hasil-cari-kecamatan"
+          role="listbox"
+          className="mt-1.5 max-h-[280px] overflow-y-auto rounded-xl border border-line bg-surface py-1 shadow-[0_10px_28px_rgba(16,40,80,0.18)]"
+        >
+          {results.length === 0 ? (
+            <li className="px-3 py-2 text-[12.5px] text-ink-3">Kecamatan "{q.trim()}" tidak ditemukan.</li>
+          ) : (
+            results.map((p, i) => (
+              <li key={p.id} role="option" aria-selected={i === active}>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => pick(p)}
+                  className={`flex w-full items-center gap-2 px-3 py-1.5 text-left ${i === active ? "bg-brand-50" : ""}`}
+                >
+                  <ClusterDot id={p.cluster} size={8} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-medium text-ink">{titleCase(p.kecamatan)}</span>
+                    <span className="block truncate text-[11.5px] text-ink-3">{p.provinsi}</span>
+                  </span>
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function MapLegend({ colorBy, metric, values, clusters }: { colorBy: "cluster" | "metric"; metric: MetricKey; values: number[]; clusters: { id: number; nama: string }[] }) {
   const rows =
