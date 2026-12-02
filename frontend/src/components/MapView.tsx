@@ -4,6 +4,9 @@ import L from "leaflet";
 import type { Interpolation, MetricKey, Point } from "../lib/api";
 import { C, CLUSTER_COLORS, METRICS, binColor, fmtMetric, titleCase } from "../lib/theme";
 
+/** Tingkat zoom saat menyorot satu kecamatan (dari pencarian atau peringkat). */
+const FOCUS_ZOOM = 10;
+
 const INDONESIA: [L.LatLngTuple, L.LatLngTuple] = [
   [-11.2, 94.8],
   [6.3, 141.2],
@@ -61,16 +64,22 @@ function PointsLayer({ points, colorBy, metric, clusterNames }: Pick<Props, "poi
   return null;
 }
 
-function FitBounds({ points, provinsi }: { points: Point[]; provinsi?: string }) {
+function FitBounds({ points, provinsi, focus }: { points: Point[]; provinsi?: string; focus: Props["focus"] }) {
   const map = useMap();
   const target = useMemo(
     () => (!provinsi || points.length === 0 ? L.latLngBounds(INDONESIA) : L.latLngBounds(points.map((p) => [p.lat, p.lon] as [number, number])).pad(0.15)),
     [provinsi, points],
   );
+  // Disimpan di ref agar perubahan fokus saja tidak memicu fit ulang ke batas wilayah
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
 
   useEffect(() => {
     map.invalidateSize();
-    map.flyToBounds(target, { duration: 0.6, maxZoom: 10 });
+    // Bila ada titik yang sedang difokuskan (mis. dari pencarian), utamakan titik itu
+    const f = focusRef.current;
+    if (f) map.flyTo([f.lat, f.lon], Math.max(map.getZoom(), FOCUS_ZOOM), { duration: 0.6 });
+    else map.flyToBounds(target, { duration: 0.6, maxZoom: 10 });
   }, [target, map]);
 
   // Saat ukuran kontainer berubah (layout selesai / jendela di-resize), sesuaikan ulang peta.
@@ -121,7 +130,7 @@ function FocusLayer({ focus }: { focus: Props["focus"] }) {
   const map = useMap();
   useEffect(() => {
     if (!focus) return;
-    map.flyTo([focus.lat, focus.lon], Math.max(map.getZoom(), 9), { duration: 0.6 });
+    map.flyTo([focus.lat, focus.lon], Math.max(map.getZoom(), FOCUS_ZOOM), { duration: 0.6 });
     const m = L.circleMarker([focus.lat, focus.lon], { radius: 12, color: C.navy, weight: 2.5, fill: false })
       .bindTooltip(titleCase(focus.label), { permanent: true, direction: "top", offset: [0, -10], className: "map-tip" })
       .addTo(map);
@@ -156,7 +165,7 @@ export default function MapView(props: Props) {
         maxNativeZoom={16}
       />
       <PointsLayer points={props.points} colorBy={props.colorBy} metric={props.metric} clusterNames={props.clusterNames} />
-      <FitBounds points={props.points} provinsi={props.provinsi} />
+      <FitBounds points={props.points} provinsi={props.provinsi} focus={props.focus} />
       <CheckLayer check={props.check} checkLoc={props.checkLoc} />
       <FocusLayer focus={props.focus} />
       <ClickHandler onPick={props.onPick} />
