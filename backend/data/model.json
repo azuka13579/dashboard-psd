@@ -41,14 +41,14 @@
   {
    "nama": "latitude",
    "dtype": "float64",
-   "missing": 0,
-   "unique": 6289
+   "missing": 14,
+   "unique": 6239
   },
   {
    "nama": "longitude",
    "dtype": "float64",
-   "missing": 0,
-   "unique": 6289
+   "missing": 14,
+   "unique": 6245
   },
   {
    "nama": "suhu_C",
@@ -1418,11 +1418,61 @@
   "imputasi": {},
   "missing_sesudah": 0,
   "perbaikan_koordinat": {
-   "sama": 4418,
-   "format": 1801,
-   "baru": 111
+   "sama": 3910,
+   "format": 1707,
+   "baru": 713
   },
-  "desimal_diperbaiki": 1801,
+  "desimal_diperbaiki": 1707,
+  "koordinat_laut": {
+   "digeser_ke_pantai": 131,
+   "dipindah_ke_pusat_kabupaten": 115,
+   "pulau_kecil": 2,
+   "dibuang": 14
+  },
+  "contoh_laut": [
+   {
+    "kecamatan": "KABAENA TIMUR",
+    "provinsi": "Sulawesi Tenggara",
+    "jarak_km": 148.1,
+    "mentah": "-4,5730261; 107,9010290",
+    "hasil": "-4.7257; 121.7925"
+   },
+   {
+    "kecamatan": "AMFOANG TIMUR",
+    "provinsi": "Nusa Tenggara Timur",
+    "jarak_km": 141.8,
+    "mentah": "-6,9139156; 110,8700557",
+    "hasil": "-8.5641; 120.9109"
+   },
+   {
+    "kecamatan": "BAREBBO",
+    "provinsi": "Sulawesi Selatan",
+    "jarak_km": 129.2,
+    "mentah": "-3,7364612; 110,7738152",
+    "hasil": "-4.6531; 120.2301"
+   },
+   {
+    "kecamatan": "ASES",
+    "provinsi": "Papua Barat",
+    "jarak_km": 128.0,
+    "mentah": "2,1986205; 123,6786465",
+    "hasil": "-1.0642; 133.1735"
+   },
+   {
+    "kecamatan": "TOWEA",
+    "provinsi": "Sulawesi Tenggara",
+    "jarak_km": 125.4,
+    "mentah": "-3,0179793; 110,7636901",
+    "hasil": "-4.8953; 122.6376"
+   },
+   {
+    "kecamatan": "KABAENA UTARA",
+    "provinsi": "Sulawesi Tenggara",
+    "jarak_km": 125.4,
+    "mentah": "-3,7713078; 110,7787065",
+    "hasil": "-4.7392; 121.8072"
+   }
+  ],
   "contoh_koordinat": [
    {
     "kecamatan": "PULAU BANYAK",
@@ -1446,7 +1496,7 @@
     "kecamatan": "KUALA BARU",
     "status": "format",
     "mentah": "2,9161179; 90,7420047",
-    "hasil": "2.9161; 97.4200"
+    "hasil": "2.9330; 97.4242"
    },
    {
     "kecamatan": "KEPULAUAN SERIBU SELATAN",
@@ -1461,109 +1511,112 @@
     "hasil": "-5.5798; 106.5485"
    },
    {
-    "kecamatan": "CIKEUSIK",
+    "kecamatan": "SUKARAJA",
     "status": "baru",
-    "mentah": "-6,7600000; 105,7900000",
-    "hasil": "-6.7600; 105.7900"
+    "mentah": "-6,5730000; 106,8360000",
+    "hasil": "-6.5730; 106.8360"
    },
    {
-    "kecamatan": "TEUPAH SELATAN",
+    "kecamatan": "CARIU",
     "status": "baru",
-    "mentah": "2,5500000; 96,3300000",
-    "hasil": "2.5500; 96.3300"
+    "mentah": "-6,5556914; 106,1520609",
+    "hasil": "-6.5557; 106.1521"
    }
   ],
-  "koordinat_anomali": 625,
+  "koordinat_anomali": 325,
   "koordinat_anomali_aturan": {
-   "provinsi": 256,
-   "kabupaten": 552
+   "provinsi": 161,
+   "kabupaten": 283
   },
   "koordinat_anomali_per_provinsi": {
-   "Jawa Timur": 94,
-   "Jawa Tengah": 87,
-   "Jawa Barat": 81,
-   "Nusa Tenggara Timur": 42,
-   "Papua Tengah": 41,
-   "Papua Barat": 31,
-   "Sulawesi Tenggara": 27,
+   "Papua Tengah": 34,
+   "Nusa Tenggara Timur": 25,
    "Lampung": 24,
-   "Kalimantan Timur": 19,
-   "Sulawesi Selatan": 19,
-   "Banten": 18,
-   "Kepulauan Riau": 14,
+   "Kalimantan Timur": 21,
+   "Sulawesi Tenggara": 17,
+   "Banten": 16,
+   "Kepulauan Riau": 16,
+   "Jawa Timur": 14,
    "Kalimantan Selatan": 14,
-   "Kalimantan Barat": 12,
+   "Papua Barat": 14,
+   "Jawa Tengah": 12,
+   "Sulawesi Selatan": 12,
    "Sumatera Utara": 11,
-   "Kalimantan Utara": 11,
-   "Maluku": 10,
+   "Gorontalo": 10,
    "Aceh": 9,
    "Bali": 9,
-   "Sumatera Barat": 8,
-   "Gorontalo": 8,
-   "Sulawesi Barat": 7,
+   "Kalimantan Utara": 9,
+   "Jawa Barat": 7,
+   "Sumatera Barat": 7,
+   "Kepulauan Bangka Belitung": 7,
+   "Kalimantan Barat": 7,
+   "Maluku": 7,
    "Sumatera Selatan": 5,
-   "Kepulauan Bangka Belitung": 5,
-   "Nusa Tenggara Barat": 5,
    "Kalimantan Tengah": 5,
    "Bengkulu": 4,
    "Maluku Utara": 4,
+   "Sulawesi Barat": 4,
    "Jambi": 1
   },
   "contoh_anomali": [
    {
     "provinsi": "Jawa Barat",
     "kecamatan": "CIAWI",
-    "latitude": -5.928676928,
-    "longitude": 106.1296187
+    "latitude": -5.931957051309574,
+    "longitude": 106.14512069385658
    },
    {
     "provinsi": "Jawa Barat",
     "kecamatan": "CARIU",
-    "latitude": -5.556913697,
+    "latitude": -6.5556914,
     "longitude": 106.1520609
    },
    {
     "provinsi": "Jawa Barat",
-    "kecamatan": "TANJUNGSARI",
-    "latitude": -5.635729393,
-    "longitude": 106.1592449
+    "kecamatan": "CICURUG",
+    "latitude": -6.012090935,
+    "longitude": 106.0527537
    },
    {
     "provinsi": "Jawa Barat",
-    "kecamatan": "CILEUNGSI",
-    "latitude": -5.614192741,
-    "longitude": 106.1891437
+    "kecamatan": "CUGENANG",
+    "latitude": -6.184304868,
+    "longitude": 106.4618139
    },
    {
     "provinsi": "Jawa Barat",
-    "kecamatan": "CITEUREUP",
-    "latitude": -5.817750844,
-    "longitude": 106.1997757
+    "kecamatan": "BUNGBULANG",
+    "latitude": -6.642076762,
+    "longitude": 106.8007289
    },
    {
     "provinsi": "Jawa Barat",
-    "kecamatan": "CIMANGGU",
-    "latitude": -5.520099425,
-    "longitude": 105.1138052
+    "kecamatan": "LEMAHABANG",
+    "latitude": -6.2890864,
+    "longitude": 107.4548812
    },
    {
     "provinsi": "Jawa Barat",
-    "kecamatan": "KALI BUNDER",
-    "latitude": -6.4656247,
-    "longitude": 108.2547822
+    "kecamatan": "TEGAL WARU",
+    "latitude": -6.5799334,
+    "longitude": 106.7000552
    },
    {
-    "provinsi": "Jawa Barat",
-    "kecamatan": "SAGARANTEN",
-    "latitude": -6.344757712,
-    "longitude": 106.0853065
+    "provinsi": "Jawa Tengah",
+    "kecamatan": "GRABAG",
+    "latitude": -7.120069605,
+    "longitude": 109.0983558
    }
   ],
+  "pulau_kecil": [
+   "KEPULAUAN SERIBU SELATAN",
+   "KEPULAUAN SERIBU UTARA"
+  ],
   "outlier_iqr": {
-   "suhu_C": 86,
+   "suhu_C": 103,
    "kelembapan_%": 0,
-   "tekanan_hPa": 153,
-   "kecepatan_angin_m_s": 67,
+   "tekanan_hPa": 45,
+   "kecepatan_angin_m_s": 46,
    "tutupan_awan_%": 0
   },
   "dropped": {
@@ -1576,7 +1629,7 @@
    "arah_angin_derajat": "Variabel sirkular, tidak mencerminkan karakter iklim",
    "latitude / longitude": "Lokasi tidak dimasukkan agar cluster murni berbasis kondisi cuaca"
   },
-  "n_akhir": 5705,
+  "n_akhir": 5991,
   "scaler": "StandardScaler (z-score)"
  },
  "features": [
@@ -1594,188 +1647,188 @@
   "tutupan_awan_%"
  ],
  "scaler_mean": [
-  26.282394390885187,
-  73.31235758106924,
-  1013.0739702015776,
-  2.772690622261174,
-  40.15267309377739
+  26.395359706226007,
+  72.9727925221165,
+  1012.9631113336671,
+  2.8950358871640796,
+  40.20914705391421
  ],
  "scaler_std": [
-  3.9007379892922684,
-  16.942473057451206,
-  2.104907856861684,
-  1.9338400173713257,
-  33.5380538421492
+  3.8635581384097426,
+  16.74989350998222,
+  2.1656044648482475,
+  2.0074072881650706,
+  33.49587711643439
  ],
  "k": 3,
  "centroids_scaled": [
   [
-   0.8127141170820076,
-   -0.8646021585363487,
-   -0.4904031267463014,
-   0.7451079060824908,
-   -0.22130764897749378
+   0.780015956876027,
+   -0.8171067186004669,
+   -0.5096587061672869,
+   0.7169851485967859,
+   -0.18471458615753572
   ],
   [
-   -0.5042519086054401,
-   0.610905983121484,
-   0.18562754242318494,
-   -0.49853116208678855,
-   -0.7452289775934475
+   -0.5163435812626064,
+   0.6071332395964786,
+   0.2467390051763118,
+   -0.5285038960311107,
+   -0.7570192092560766
   ],
   [
-   -0.778132746506229,
-   0.7411102711571327,
-   0.6076890846840912,
-   -0.6712211332733664,
-   1.2395388424409524
+   -0.8153024463544688,
+   0.7758717596054115,
+   0.6397214598038479,
+   -0.6858040564032852,
+   1.231166848918531
   ]
  ],
  "centroids": [
   [
-   29.4525792218211,
-   58.66385880465299,
-   1012.0417168070597,
-   4.21361010830325,
-   32.73044524669075
+   29.408996704503842,
+   59.28634199926768,
+   1011.8593921640424,
+   4.334317099963384,
+   34.02196997436836
   ],
   [
-   24.315439814814813,
-   83.66261574074072,
-   1013.4646990740741,
-   1.8086111111111116,
-   15.159143518518544
+   24.40043626062323,
+   83.14220963172804,
+   1013.4974504249292,
+   1.8341133144475932,
+   14.852124645892335
   ],
   [
-   23.247102425876008,
-   85.86859838274931,
-   1014.3530997304582,
-   1.4746563342318062,
-   81.72439353099735
+   23.245391304347827,
+   85.96856187290967,
+   1014.3484949832776,
+   1.5183478260869556,
+   81.44816053511707
   ]
  ],
  "elbow": [
   {
    "k": 2,
-   "inertia": 18245.445054903532,
-   "silhouette": 0.3150670008166686,
-   "dbi": 1.2644187925982975,
-   "chi": 3213.0969784336226
+   "inertia": 19168.824105177246,
+   "silhouette": 0.31626027170348286,
+   "dbi": 1.2649784352571083,
+   "chi": 3369.9738178356038
   },
   {
    "k": 3,
-   "inertia": 15165.703869832529,
-   "silhouette": 0.27541326876137234,
-   "dbi": 1.3558570304544453,
-   "chi": 2511.416809823191
+   "inertia": 16055.645276694784,
+   "silhouette": 0.2738692259251523,
+   "dbi": 1.3535667136816496,
+   "chi": 2591.9132185579597
   },
   {
    "k": 4,
-   "inertia": 13092.052434664005,
-   "silhouette": 0.26602891418974006,
-   "dbi": 1.2122175888378306,
-   "chi": 2240.143622163226
+   "inertia": 13933.771893432848,
+   "silhouette": 0.24360032021154002,
+   "dbi": 1.4878081130983993,
+   "chi": 2294.6636702794913
   },
   {
    "k": 5,
-   "inertia": 11188.51050503596,
-   "silhouette": 0.2680024671580952,
-   "dbi": 1.3134752982089153,
-   "chi": 2208.025789952145
+   "inertia": 12037.23758103164,
+   "silhouette": 0.25547508493996884,
+   "dbi": 1.341029145846932,
+   "chi": 2227.5953409273725
   },
   {
    "k": 6,
-   "inertia": 9896.954041040472,
-   "silhouette": 0.27563971926268666,
-   "dbi": 1.2377135258193428,
-   "chi": 2145.331452078758
+   "inertia": 10559.429652277851,
+   "silhouette": 0.27213441167234875,
+   "dbi": 1.2448488602714107,
+   "chi": 2198.6601412320474
   },
   {
    "k": 7,
-   "inertia": 9087.837246324085,
-   "silhouette": 0.2592637664559113,
-   "dbi": 1.2022027905553472,
-   "chi": 2031.1571456902177
+   "inertia": 9677.078086020745,
+   "silhouette": 0.26609862221002434,
+   "dbi": 1.2208983777090736,
+   "chi": 2089.877992583741
   },
   {
    "k": 8,
-   "inertia": 8395.593159888578,
-   "silhouette": 0.265787540930412,
-   "dbi": 1.1464839540214562,
-   "chi": 1951.3215214690176
+   "inertia": 8944.1826409792,
+   "silhouette": 0.2601208223468914,
+   "dbi": 1.176646339863974,
+   "chi": 2007.8167209635626
   },
   {
    "k": 9,
-   "inertia": 7777.122534430398,
-   "silhouette": 0.26576230670010853,
-   "dbi": 1.1728708128714538,
-   "chi": 1899.4811394964079
+   "inertia": 8338.082105398811,
+   "silhouette": 0.25986782092269295,
+   "dbi": 1.202300287804005,
+   "chi": 1938.5821002701011
   },
   {
    "k": 10,
-   "inertia": 7287.258642011784,
-   "silhouette": 0.2579243092987898,
-   "dbi": 1.191062047775416,
-   "chi": 1844.1598501185551
+   "inertia": 7847.455928929273,
+   "silhouette": 0.2526534057709742,
+   "dbi": 1.208385703534266,
+   "chi": 1872.1766232969367
   }
  ],
- "silhouette": 0.27541326876137234,
- "dbi": 1.3558570304544453,
+ "silhouette": 0.2738692259251523,
+ "dbi": 1.3535667136816496,
  "pca_var": [
-  0.507562625003858,
-  0.1857356911083825
+  0.5036124691419831,
+  0.18888161224971456
  ],
  "clusters": [
   {
    "id": 0,
    "nama": "Panas-Kering",
    "deskripsi": "Suhu tinggi, kelembapan rendah, angin relatif kencang, dan tekanan udara rendah. Umumnya wilayah dataran rendah dan pesisir selatan.",
-   "jumlah": 2495,
+   "jumlah": 2731,
    "profil": {
-    "suhu_C": 29.45,
-    "kelembapan": 58.67,
-    "tekanan": 1012.04,
-    "kecepatan_angin": 4.21,
-    "tutupan_awan": 32.72
+    "suhu_C": 29.41,
+    "kelembapan": 59.28,
+    "tekanan": 1011.86,
+    "kecepatan_angin": 4.33,
+    "tutupan_awan": 34.05
    },
    "kategori_cuaca": {
-    "Clouds": 1721,
-    "Clear": 738,
-    "Rain": 36
+    "Clouds": 1921,
+    "Clear": 773,
+    "Rain": 37
    }
   },
   {
    "id": 1,
    "nama": "Sejuk-Cerah",
    "deskripsi": "Suhu sedang, kelembapan tinggi, langit cenderung cerah dengan tutupan awan rendah dan angin lemah.",
-   "jumlah": 1726,
+   "jumlah": 1764,
    "profil": {
-    "suhu_C": 24.31,
-    "kelembapan": 83.69,
-    "tekanan": 1013.46,
-    "kecepatan_angin": 1.81,
-    "tutupan_awan": 15.15
+    "suhu_C": 24.4,
+    "kelembapan": 83.13,
+    "tekanan": 1013.49,
+    "kecepatan_angin": 1.84,
+    "tutupan_awan": 14.82
    },
    "kategori_cuaca": {
-    "Clear": 828,
-    "Clouds": 742,
-    "Rain": 156
+    "Clear": 856,
+    "Clouds": 751,
+    "Rain": 157
    }
   },
   {
    "id": 2,
    "nama": "Lembap-Berawan",
    "deskripsi": "Suhu terendah, kelembapan dan tutupan awan paling tinggi. Kelompok ini paling sering mengalami hujan.",
-   "jumlah": 1484,
+   "jumlah": 1496,
    "profil": {
-    "suhu_C": 23.25,
-    "kelembapan": 85.87,
+    "suhu_C": 23.24,
+    "kelembapan": 85.99,
     "tekanan": 1014.35,
-    "kecepatan_angin": 1.47,
-    "tutupan_awan": 81.72
+    "kecepatan_angin": 1.52,
+    "tutupan_awan": 81.38
    },
    "kategori_cuaca": {
-    "Clouds": 1049,
+    "Clouds": 1061,
     "Rain": 435
    }
   }
@@ -1786,87 +1839,87 @@
   "loocv": {
    "1": {
     "suhu_C": {
-     "rmse": 1.3845718542365164,
-     "mae": 0.7861044990787653,
-     "std": 3.9007379892922684
+     "rmse": 1.5943464543651085,
+     "mae": 0.9678719174378663,
+     "std": 3.8635581384097426
     },
     "kelembapan": {
-     "rmse": 3.695378401342121,
-     "mae": 2.123581771825452,
-     "std": 16.942473057451206
+     "rmse": 5.321291955326389,
+     "mae": 3.2000061137750984,
+     "std": 16.74989350998222
     },
     "tekanan": {
-     "rmse": 0.42782301216484175,
-     "mae": 0.24311282710519394,
-     "std": 2.104907856861684
+     "rmse": 0.5924804168147431,
+     "mae": 0.34670524668159397,
+     "std": 2.1656044648482475
     },
     "kecepatan_angin": {
-     "rmse": 0.7942489405201387,
-     "mae": 0.40598431311775224,
-     "std": 1.9338400173713257
+     "rmse": 1.047263441366329,
+     "mae": 0.5848258764360849,
+     "std": 2.0074072881650706
     },
     "tutupan_awan": {
-     "rmse": 8.925484708444355,
-     "mae": 5.0010014914049785,
-     "std": 33.5380538421492
+     "rmse": 13.505785993011987,
+     "mae": 7.633425461036675,
+     "std": 33.49587711643439
     }
    },
    "2": {
     "suhu_C": {
-     "rmse": 1.3211565544242334,
-     "mae": 0.7276063522766527,
-     "std": 3.9007379892922684
+     "rmse": 1.5621541590294936,
+     "mae": 0.9273329589032651,
+     "std": 3.8635581384097426
     },
     "kelembapan": {
-     "rmse": 3.4325274175428615,
-     "mae": 1.8785424638744408,
-     "std": 16.942473057451206
+     "rmse": 5.270020874321243,
+     "mae": 3.0231373677512883,
+     "std": 16.74989350998222
     },
     "tekanan": {
-     "rmse": 0.4085326016465774,
-     "mae": 0.2176854078219673,
-     "std": 2.104907856861684
+     "rmse": 0.5865257513981412,
+     "mae": 0.3267811266686414,
+     "std": 2.1656044648482475
     },
     "kecepatan_angin": {
-     "rmse": 0.7690544213570834,
-     "mae": 0.36564030017787724,
-     "std": 1.9338400173713257
+     "rmse": 1.0537918757667735,
+     "mae": 0.554921733409845,
+     "std": 2.0074072881650706
     },
     "tutupan_awan": {
-     "rmse": 8.230084361094349,
-     "mae": 4.376597681789336,
-     "std": 33.5380538421492
+     "rmse": 13.387050789527155,
+     "mae": 7.138046180598992,
+     "std": 33.49587711643439
     }
    },
    "3": {
     "suhu_C": {
-     "rmse": 1.3007764096013121,
-     "mae": 0.7080037898466215,
-     "std": 3.9007379892922684
+     "rmse": 1.5686498678994663,
+     "mae": 0.9194201817884359,
+     "std": 3.8635581384097426
     },
     "kelembapan": {
-     "rmse": 3.345387092336709,
-     "mae": 1.7719429743776038,
-     "std": 16.942473057451206
+     "rmse": 5.356239807062827,
+     "mae": 2.966482188395051,
+     "std": 16.74989350998222
     },
     "tekanan": {
-     "rmse": 0.4068343367249243,
-     "mae": 0.20237138859426165,
-     "std": 2.104907856861684
+     "rmse": 0.5960713355119925,
+     "mae": 0.3163341601164612,
+     "std": 2.1656044648482475
     },
     "kecepatan_angin": {
-     "rmse": 0.765187041280785,
-     "mae": 0.34999397993616066,
-     "std": 1.9338400173713257
+     "rmse": 1.075434873634344,
+     "mae": 0.5470835371912455,
+     "std": 2.0074072881650706
     },
     "tutupan_awan": {
-     "rmse": 8.055841131295459,
-     "mae": 4.114836862573179,
-     "std": 33.5380538421492
+     "rmse": 13.56937961625023,
+     "mae": 6.956688201110405,
+     "std": 33.49587711643439
     }
    }
   },
-  "nn_mean_km": 9.156878546244497,
-  "nn_median_km": 6.75141721821526
+  "nn_mean_km": 8.375894544646812,
+  "nn_median_km": 6.2150837135441055
  }
 }

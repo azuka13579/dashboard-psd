@@ -31,6 +31,9 @@ export type Meta = {
     desimal_diperbaiki?: number;
     perbaikan_koordinat?: { sama?: number; format?: number; baru?: number; gagal?: number };
     contoh_koordinat?: { kecamatan: string; status: string; mentah: string; hasil: string }[];
+    koordinat_laut?: { digeser_ke_pantai: number; dipindah_ke_pusat_kabupaten: number; pulau_kecil?: number; dibuang: number };
+    pulau_kecil?: string[];
+    contoh_laut?: { kecamatan: string; provinsi: string; jarak_km: number; mentah: string; hasil: string }[];
     koordinat_anomali_per_provinsi: Record<string, number>;
     contoh_anomali: { provinsi: string; kecamatan: string; latitude: number; longitude: number }[];
     outlier_iqr: Record<string, number>;

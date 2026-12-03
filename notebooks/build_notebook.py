@@ -30,9 +30,12 @@ from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
 from sklearn.neighbors import BallTree
+import shapely
+from shapely.geometry import shape
 
-RAW = Path('../Data hujan fix.csv')      # data utama (koordinat versi revisi terbaru)
+RAW = Path('../Data hujan benar 3.csv')      # data utama (koordinat versi revisi terbaru)
 REF = Path('../Data hujan.csv')          # data versi awal, acuan untuk memulihkan format angka koordinat
+LAND = Path('indonesia_land.geojson')    # poligon daratan (Natural Earth 10m land + minor islands, dipotong ke wilayah Indonesia)
 OUT = Path('../backend/data'); OUT.mkdir(parents=True, exist_ok=True)
 RANDOM_STATE = 42
 plt.rcParams['figure.figsize'] = (10, 4)
@@ -121,22 +124,37 @@ log['missing_sesudah'] = int(df.isna().sum().sum())
 # 3.2b Perbaikan format angka koordinat.
 #      Pada file revisi, sebagian koordinat rusak format: angka 0 tersisip (109,5187 -> 100,95187),
 #      nilai menjadi 10^n kali lipat (0,975 -> 9,75), atau koma hilang (-7,725 -> -7725).
-#      Untuk setiap baris dibuat kandidat nilai asli (nilai mentah, dibagi 10^n, atau satu angka 0 dibuang).
-#      (a) Bila kandidat cocok dengan versi awal -> hanya rusak format, nilai versi awal dipakai.
+#      Untuk setiap baris dibuat kandidat nilai asli (nilai mentah, dibagi 10^n, atau satu angka 0
+#      dibuang / disisipkan / dipindah posisinya), dengan koma setelah digit ke-1, 2, atau 3.
+#      (a) Bila kandidat cocok dengan versi awal dan versi awal itu ada di darat -> hanya rusak format.
 #      (b) Bila tidak -> koordinat baru hasil koreksi; dipilih pasangan kandidat di dalam wilayah Indonesia
-#          yang paling dekat ke pusat kabupatennya (nilai mentah diutamakan, kandidat perbaikan diberi penalti).
+#          yang paling dekat ke pusat kabupatennya (nilai mentah diutamakan, kandidat perbaikan diberi penalti),
+#          dan kandidat yang jatuh di laut (> 3 km dari daratan) diberi penalti besar.
 LAT_RANGE, LON_RANGE = (-11.5, 6.5), (94.5, 141.5)
+DEKAT_PANTAI_KM = 3.0
+
+land = shape(json.loads(LAND.read_text())['geometry']); shapely.prepare(land)
+
+def di_darat(lat, lon):
+    return shapely.contains_xy(land, np.asarray(lon, float), np.asarray(lat, float))
+
+def jarak_darat_km(lat, lon):
+    lat = np.atleast_1d(np.asarray(lat, float)); lon = np.atleast_1d(np.asarray(lon, float))
+    d = np.zeros(len(lat)); laut = ~di_darat(lat, lon)
+    if laut.any():
+        d[laut] = shapely.distance(land, shapely.points(lon[laut], lat[laut])) * 111.0
+    return d
 
 def kandidat(s):
     s = str(s).strip(); sign = -1 if s.startswith('-') else 1
     body = s.lstrip('-'); v = float(body.replace(',', '.'))
     out = {v} | {v / k for k in (10, 100, 1000, 10000)}
     dg = body.replace(',', '')
-    for i, ch in enumerate(dg):
-        if ch == '0':
-            d = dg[:i] + dg[i + 1:]
-            out |= {float(d[:p] + '.' + d[p:]) for p in (1, 2, 3) if p < len(d)}
-    return [sign * c for c in out]
+    var = {dg} | {dg[:i] + dg[i + 1:] for i, ch in enumerate(dg) if ch == '0'}
+    var |= {d[:j] + '0' + d[j:] for d in list(var) for j in range(len(d) + 1)}
+    for d in var:
+        out |= {float(d[:p] + '.' + d[p:]) for p in (1, 2, 3) if p < len(d)}
+    return np.array(sorted(sign * c for c in out))
 
 ref = pd.read_csv(REF, sep=';', decimal=',', encoding='utf-8-sig')[['id_kecamatan', 'latitude', 'longitude']]
 _m = coord_raw.merge(ref, on='id_kecamatan', how='left', suffixes=('_raw', ''))
@@ -144,32 +162,83 @@ _m['kab'] = _m.id_kecamatan // 1000
 _m['provinsi'] = df.provinsi.values
 _rl = _m.latitude_raw.str.replace(',', '.').astype(float)
 _rn = _m.longitude_raw.str.replace(',', '.').astype(float)
-_same = ((_rl - _m.latitude).abs() < 1e-4) & ((_rn - _m.longitude).abs() < 1e-4)
+_same = (((_rl - _m.latitude).abs() < 1e-4) & ((_rn - _m.longitude).abs() < 1e-4)
+         & di_darat(_m.latitude.fillna(0), _m.longitude.fillna(0)))
 _kl, _kn, _kc = (_m[_same].groupby('kab').latitude.median(), _m[_same].groupby('kab').longitude.median(), _m[_same].groupby('kab').size())
 _pl, _pn = _m[_same].groupby('provinsi').latitude.median(), _m[_same].groupby('provinsi').longitude.median()
 
-def pulihkan(r):
-    la = [c for c in kandidat(r.latitude_raw) if LAT_RANGE[0] <= c <= LAT_RANGE[1]]
-    lo = [c for c in kandidat(r.longitude_raw) if LON_RANGE[0] <= c <= LON_RANGE[1]]
-    if not la or not lo:
+def pulihkan(r, rl, rn, sama):
+    if sama:
+        return r.latitude, r.longitude, 'sama'
+    la = kandidat(r.latitude_raw); la = la[(la >= LAT_RANGE[0]) & (la <= LAT_RANGE[1])]
+    lo = kandidat(r.longitude_raw); lo = lo[(lo >= LON_RANGE[0]) & (lo <= LON_RANGE[1])]
+    if not len(la) or not len(lo):
         return np.nan, np.nan, 'gagal'
-    rl, rn = float(r.latitude_raw.replace(',', '.')), float(r.longitude_raw.replace(',', '.'))
-    if pd.notna(r.latitude) and any(abs(c - r.latitude) < 1e-4 for c in la) and any(abs(c - r.longitude) < 1e-4 for c in lo):
+    if (pd.notna(r.latitude) and np.abs(la - r.latitude).min() < 1e-4 and np.abs(lo - r.longitude).min() < 1e-4
+            and jarak_darat_km(r.latitude, r.longitude)[0] <= DEKAT_PANTAI_KM):
         berubah = abs(rl - r.latitude) > 1e-4 or abs(rn - r.longitude) > 1e-4
         return r.latitude, r.longitude, ('format' if berubah else 'sama')
     pakai_kab = _kc.get(r.kab, 0) >= 3
     tl = _kl[r.kab] if pakai_kab else _pl.get(r.provinsi, np.mean(LAT_RANGE))
     tn = _kn[r.kab] if pakai_kab else _pn.get(r.provinsi, np.mean(LON_RANGE))
-    a, b = min(((a, b) for a in la for b in lo),
-               key=lambda p: np.hypot(p[0] - tl, p[1] - tn) + 0.5 * (abs(p[0] - rl) > 1e-9) + 0.5 * (abs(p[1] - rn) > 1e-9))
-    return a, b, 'baru'
+    A, B = (g.ravel() for g in np.meshgrid(la, lo, indexing='ij'))
+    skor = np.hypot(A - tl, B - tn) + 0.5 * (np.abs(A - rl) > 1e-9) + 0.5 * (np.abs(B - rn) > 1e-9)
+    top = np.argsort(skor)[:400]
+    skor_top = skor[top] + 1.0 * (jarak_darat_km(A[top], B[top]) > DEKAT_PANTAI_KM)
+    b = top[np.argmin(skor_top)]
+    return A[b], B[b], 'baru'
 
-_res = [pulihkan(r) for r in _m.itertuples()]
+_res = [pulihkan(r, a, b, s) for r, a, b, s in zip(_m.itertuples(), _rl, _rn, _same)]
 _m['lat_fix'] = [x[0] for x in _res]; _m['lon_fix'] = [x[1] for x in _res]; _m['status'] = [x[2] for x in _res]
-df['latitude'] = _m.lat_fix.values; df['longitude'] = _m.lon_fix.values
-df_raw['latitude'] = _m.lat_fix.values; df_raw['longitude'] = _m.lon_fix.values
 log['perbaikan_koordinat'] = {k: int(v) for k, v in _m.status.value_counts().items()}
 log['desimal_diperbaiki'] = int((_m.status == 'format').sum())
+
+# 3.2c Titik yang masih jatuh di laut.
+#      - <= 3 km dari daratan: hanya meleset di garis pantai -> digeser ke titik darat terdekat.
+#      - > 3 km, kabupaten tanpa titik acuan, nilai mentah tidak diubah, dan dekat (< 1 derajat) pusat provinsinya:
+#        dianggap pulau kecil yang tidak tergambar di peta daratan (mis. Kepulauan Seribu) -> dipertahankan.
+#      - > 3 km dan kabupatennya punya titik acuan: angka koordinat tidak bisa dipulihkan ->
+#        dipindah ke pusat kabupaten (median titik acuan), disebar sedikit agar tidak menumpuk, lalu dipastikan di darat.
+#      - sisanya: dibuang.
+def ke_darat(lat, lon):
+    p = shapely.points(lon, lat)
+    if shapely.contains(land, p):
+        return lat, lon
+    q = shapely.shortest_line(p, land).coords[-1]          # titik di garis pantai terdekat
+    v = np.array([q[0] - lon, q[1] - lat]); v = v / (np.linalg.norm(v) or 1)
+    for step in (0.005, 0.002, 0.0005):                    # dorong sedikit ke arah daratan
+        x, y = q[0] + v[0] * step, q[1] + v[1] * step
+        if shapely.contains_xy(land, x, y):
+            return y, x
+    return q[1], q[0]
+
+_m['km_laut'] = jarak_darat_km(_m.lat_fix.fillna(0), _m.lon_fix.fillna(0))
+_m.loc[_m.lat_fix.isna(), 'km_laut'] = 0
+_laut_dekat = (_m.km_laut > 0) & (_m.km_laut <= DEKAT_PANTAI_KM)
+_laut_jauh = _m.km_laut > DEKAT_PANTAI_KM
+_n_acuan = _m.kab.map(_kc).fillna(0)
+_jarak_prov = np.hypot(_m.lat_fix - _m.provinsi.map(_pl), _m.lon_fix - _m.provinsi.map(_pn))
+_pulau_kecil = (_laut_jauh & (_n_acuan == 0) & ((_m.lat_fix - _rl).abs() < 1e-6) & ((_m.lon_fix - _rn).abs() < 1e-6)
+                & (_jarak_prov < 1.0))
+_ke_kab = _laut_jauh & ~_pulau_kecil & (_n_acuan >= 1)
+_buang = _laut_jauh & ~_pulau_kecil & ~_ke_kab
+for i in _m.index[_laut_dekat]:
+    _m.loc[i, ['lat_fix', 'lon_fix']] = ke_darat(_m.at[i, 'lat_fix'], _m.at[i, 'lon_fix'])
+for kab, idx in _m.index[_ke_kab].groupby(_m.kab[_ke_kab]).items():
+    for j, i in enumerate(idx):
+        rad, ang = 0.02 * np.sqrt(j), j * 2.39996           # sebaran spiral (sudut emas), +-2 km per titik
+        _m.loc[i, ['lat_fix', 'lon_fix']] = ke_darat(_kl[kab] + rad * np.sin(ang), _kn[kab] + rad * np.cos(ang))
+_m.loc[_buang, ['lat_fix', 'lon_fix']] = np.nan
+log['koordinat_laut'] = {'digeser_ke_pantai': int(_laut_dekat.sum()), 'dipindah_ke_pusat_kabupaten': int(_ke_kab.sum()),
+                         'pulau_kecil': int(_pulau_kecil.sum()), 'dibuang': int(_buang.sum())}
+_cl = _m[_ke_kab].sort_values('km_laut', ascending=False).head(6)
+log['contoh_laut'] = [{'kecamatan': df.at[i, 'kecamatan'], 'provinsi': r.provinsi, 'jarak_km': round(float(r.km_laut), 1),
+                       'mentah': f'{r.latitude_raw}; {r.longitude_raw}', 'hasil': f'{r.lat_fix:.4f}; {r.lon_fix:.4f}'}
+                      for i, r in _cl.iterrows()]
+print('Titik di laut:', log['koordinat_laut'])
+
+df['latitude'] = _m.lat_fix.values; df['longitude'] = _m.lon_fix.values
+df_raw['latitude'] = _m.lat_fix.values; df_raw['longitude'] = _m.lon_fix.values
 
 def _contoh(status, n):
     sub = _m[_m.status == status].head(n)
@@ -204,6 +273,11 @@ log['koordinat_anomali_per_provinsi'] = df[anomali].provinsi.value_counts().to_d
 log['contoh_anomali'] = df[anomali][['provinsi','kecamatan','latitude','longitude']].head(8).to_dict('records')
 df = df[~anomali].reset_index(drop=True)
 print('Koordinat anomali dibuang:', anomali.sum())
+# Kandidat pulau kecil yang lolos validasi anomali di atas; sisanya sudah terhitung sebagai anomali.
+_sisa = df[~di_darat(df.latitude, df.longitude)]
+log['pulau_kecil'] = _sisa.kecamatan.tolist()
+log['koordinat_laut']['pulau_kecil'] = len(_sisa)
+print('Titik di laut setelah pembersihan:', len(_sisa), '(pulau kecil:', ', '.join(_sisa.kecamatan), ')')
 
 # 3.4 Outlier (IQR) -> hanya dideteksi, tidak dibuang karena valid secara geografis
 FEATURES = ['suhu_C','kelembapan_%','tekanan_hPa','kecepatan_angin_m_s','tutupan_awan_%']
@@ -342,10 +416,16 @@ out = df[export_cols].rename(columns={'kelembapan_%': 'kelembapan', 'tutupan_awa
 out['pc1'] = P[:, 0].round(4); out['pc2'] = P[:, 1].round(4)
 
 db_path = OUT / 'weather.db'
-db_path.unlink(missing_ok=True)
-with sqlite3.connect(db_path) as con:
+# Tabel ditulis ulang di file yang sama (bukan hapus file) agar tetap bisa jalan saat backend membuka db.
+con = sqlite3.connect(db_path)
+try:
+    con.execute('DROP TABLE IF EXISTS kecamatan')
     out.to_sql('kecamatan', con, index=False)
     con.execute('CREATE INDEX idx_prov ON kecamatan(provinsi)')
+    con.commit()
+    con.execute('VACUUM')
+finally:
+    con.close()
 print('Tersimpan:', db_path, len(out), 'baris')
 """)
 code("""

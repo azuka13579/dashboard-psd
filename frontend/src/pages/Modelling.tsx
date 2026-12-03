@@ -172,6 +172,56 @@ export default function Modelling() {
           },
         ]
       : []),
+    ...(pre.koordinat_laut
+      ? [
+          {
+            title: "Koreksi titik di laut",
+            result: `${(pre.koordinat_laut.digeser_ke_pantai + pre.koordinat_laut.dipindah_ke_pusat_kabupaten).toLocaleString("id-ID")} titik dipindah ke darat`,
+            body: (
+              <div className="space-y-3">
+                <p>
+                  Setiap koordinat dicek terhadap poligon daratan Indonesia (Natural Earth 10m). Saat memulihkan format angka, kandidat yang jatuh di
+                  laut lebih dari 3 km dari daratan sudah diberi penalti. Titik yang masih berada di laut setelah itu ditangani sebagai berikut:
+                </p>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li>
+                    <b className="font-semibold text-ink">{pre.koordinat_laut.digeser_ke_pantai.toLocaleString("id-ID")} titik digeser ke pantai.</b>{" "}
+                    Jaraknya paling jauh 3 km dari daratan, jadi hanya meleset di garis pantai. Titik dipindah ke daratan terdekat.
+                  </li>
+                  <li>
+                    <b className="font-semibold text-ink">{pre.koordinat_laut.dipindah_ke_pusat_kabupaten.toLocaleString("id-ID")} titik dipindah ke pusat kabupaten.</b>{" "}
+                    Angka koordinatnya tidak bisa dipulihkan, jadi dipakai median lokasi kecamatan lain di kabupaten yang sama, disebar sedikit agar tidak
+                    menumpuk.
+                  </li>
+                  {!!pre.koordinat_laut.pulau_kecil && (
+                    <li>
+                      <b className="font-semibold text-ink">{pre.koordinat_laut.pulau_kecil.toLocaleString("id-ID")} titik dipertahankan sebagai pulau kecil.</b>{" "}
+                      Nilainya tidak diubah dan dekat dengan provinsinya, tetapi pulaunya terlalu kecil untuk tergambar di peta daratan
+                      {pre.pulau_kecil?.length ? ` (${pre.pulau_kecil.join(", ")})` : ""}.
+                    </li>
+                  )}
+                  <li>
+                    {pre.koordinat_laut.dibuang.toLocaleString("id-ID")} titik dibuang karena kabupatennya tidak punya titik acuan sama sekali.
+                  </li>
+                </ul>
+                {pre.contoh_laut && pre.contoh_laut.length > 0 && (
+                  <Table
+                    dense
+                    head={["Kecamatan", "Jarak ke darat", "Nilai di file", "Hasil"]}
+                    align={["l", "r", "l", "l"]}
+                    rows={pre.contoh_laut.map((r) => [
+                      r.kecamatan,
+                      <span className="tabular">{fmt(r.jarak_km, 0)} km</span>,
+                      <span className="tabular">{r.mentah}</span>,
+                      <span className="tabular">{r.hasil.replace(/\./g, ",")}</span>,
+                    ])}
+                  />
+                )}
+              </div>
+            ),
+          },
+        ]
+      : []),
     {
       title: "Validasi koordinat spasial",
       result: `${pre.koordinat_anomali} baris dibuang`,
