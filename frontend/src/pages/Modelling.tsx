@@ -139,7 +139,7 @@ export default function Modelling() {
             body: (
               <div className="space-y-3">
                 <p>
-                  Pada file revisi, sebagian koordinat rusak format: angka 0 tersisip (109,5187 menjadi 100,95187), nilai menjadi 10ⁿ kali lipat
+                  Sebagian koordinat rusak format: angka 0 tersisip (109,5187 menjadi 100,95187), nilai menjadi 10ⁿ kali lipat
                   (0,975 menjadi 9,75), atau koma hilang (-7,725 menjadi -7725). Untuk setiap baris dibuat kandidat nilai asli, lalu:
                 </p>
                 <ul className="list-disc space-y-1 pl-5">
