@@ -40,7 +40,7 @@ export default function Dashboard() {
     <div className="space-y-8">
       <div className="space-y-4">
         {/* Toolbar filter: tetap terlihat saat menggulir */}
-        <div className="glass relative z-[1100] rounded-2xl px-4 py-2.5 md:sticky md:top-[64px]">
+        <div data-aos="fade-down" className="glass relative z-[1100] rounded-2xl px-4 py-2.5 md:sticky md:top-[64px]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <h1 className="mr-2 text-[17px] font-bold text-ink">Monitoring Cuaca Kecamatan</h1>
             <select
@@ -68,8 +68,11 @@ export default function Dashboard() {
         {/* Baris KPI */}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr] [&>*]:min-w-0">
           <HeroCard s={s} wilayah={wilayah} clusterNames={clusterNames} />
-          {(["suhu_C", "kelembapan", "kecepatan_angin", "tutupan_awan", "tekanan"] as MetricKey[]).map((k) => (
-            <KpiCard key={k} metric={k} s={s} values={points.data?.map((p) => p[k])} active={f.metric === k} onClick={() => f.setMetric(k)} />
+          {(["suhu_C", "kelembapan", "kecepatan_angin", "tutupan_awan", "tekanan"] as MetricKey[]).map((k, i) => (
+            // Pembungkus AOS terpisah agar transisi hover/aktif kartu tidak tertimpa transisi AOS
+            <div key={k} data-aos="fade-up" data-aos-delay={(i + 1) * 60} className="flex [&>*]:flex-1">
+              <KpiCard metric={k} s={s} values={points.data?.map((p) => p[k])} active={f.metric === k} onClick={() => f.setMetric(k)} />
+            </div>
           ))}
         </div>
 
@@ -235,7 +238,7 @@ function HeroCard({ s, wilayah, clusterNames }: { s?: ReturnType<typeof useSumma
   const dom = [...s.clusters].sort((a, b) => b.n - a.n)[0];
   const pct = dom ? (dom.n / s.n) * 100 : 0;
   return (
-    <div className="relative flex flex-col justify-center overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/90 via-sky-100/90 to-sky-300/80 p-5 shadow-[0_12px_32px_rgba(30,110,190,0.18)] md:col-span-2 xl:col-span-1">
+    <div data-aos="fade-up" className="relative flex flex-col justify-center overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/90 via-sky-100/90 to-sky-300/80 p-5 shadow-[0_12px_32px_rgba(30,110,190,0.18)] md:col-span-2 xl:col-span-1">
       <svg aria-hidden className="absolute -right-12 -top-14 h-52 w-52 text-white/60" viewBox="0 0 200 200">
         <circle cx="100" cy="100" r="98" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -874,7 +877,7 @@ function CheckLocation() {
   const input = "h-8 w-full rounded-full border border-white/80 bg-white/70 px-3.5 text-[12.5px] outline-none transition-colors hover:border-brand-200 focus:border-brand-500";
 
   return (
-    <div className="glass relative rounded-3xl p-5">
+    <div data-aos="fade-up" className="glass relative rounded-3xl p-5">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-[13.5px] font-semibold text-ink">Cek Lokasimu</h3>
         <Pill>IDW</Pill>

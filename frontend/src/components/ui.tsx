@@ -7,7 +7,7 @@ type Tone = "light" | "dark";
 /** Kartu dasar: putih, sudut membulat, bayangan lembut. */
 export function Panel({ children, className = "", pad = true }: { children: ReactNode; className?: string; pad?: boolean }) {
   return (
-    <div className={`glass relative rounded-3xl ${pad ? "p-5" : ""} ${className}`}>{children}</div>
+    <div data-aos="fade-up" className={`glass relative rounded-3xl ${pad ? "p-5" : ""} ${className}`}>{children}</div>
   );
 }
 
@@ -39,7 +39,7 @@ export function PanelBar({ title, sub, right }: { title: string; sub?: string; r
 /** Judul halaman sederhana di atas kanvas. */
 export function PageHeader({ title, desc, right, children, flush }: { title: string; desc?: ReactNode; right?: ReactNode; children?: ReactNode; flush?: boolean }) {
   return (
-    <div className={flush ? "mb-3" : "mb-5"}>
+    <div data-aos="fade-down" className={flush ? "mb-3" : "mb-5"}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-3xl">
           <h1 className="text-[40px] font-bold leading-tight tracking-tight text-ink">{title}</h1>
@@ -56,7 +56,7 @@ export function PageHeader({ title, desc, right, children, flush }: { title: str
 export function Section({ title, desc, children, id, right }: { title: string; desc?: string; children: ReactNode; id?: string; right?: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-28">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <div data-aos="fade-right" className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2.5 text-[16px] font-semibold text-ink">
             <span aria-hidden className="h-4 w-1 rounded-full bg-brand-600" />
@@ -77,8 +77,8 @@ export type Kpi = { label: string; value: string; unit?: string; hint?: string; 
 export function KpiStrip({ items }: { items: Kpi[]; tone?: Tone }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
-      {items.map((k) => (
-        <div key={k.label} className="glass relative rounded-2xl px-4 py-3">
+      {items.map((k, i) => (
+        <div key={k.label} data-aos="fade-up" data-aos-delay={Math.min(i, 5) * 60} className="glass relative rounded-2xl px-4 py-3">
           <p className="text-[16px] font-semibold text-ink">{k.label}</p>
           <p className={`tabular mt-1 text-[26px] font-light leading-tight ${k.accent === "amber" ? "text-amber-700" : "text-ink"}`}>
             {k.value}
