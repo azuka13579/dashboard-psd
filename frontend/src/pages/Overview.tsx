@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMeta, useProvinces, type MetricKey } from "../lib/api";
-import { C, DICTIONARY, KATEGORI_LABEL, METRICS, METRIC_KEYS, axisStyle, baseChart, fmt } from "../lib/theme";
+import { C, DICTIONARY, HIDDEN_VARS, KATEGORI_LABEL, METRICS, METRIC_KEYS, VAR_LABEL, VAR_ORDER, axisStyle, baseChart, dtypeLabel, fmt } from "../lib/theme";
 import { Chart, ErrorBox, KpiStrip, Loading, PageHeader, Panel, PanelHeader, Section, Segmented, Table } from "../components/ui";
 
 const EDA_VARS: { key: string; label: string; unit: string }[] = [
@@ -10,8 +10,6 @@ const EDA_VARS: { key: string; label: string; unit: string }[] = [
   { key: "kecepatan_angin_m_s", label: "Angin", unit: "m/s" },
   { key: "tutupan_awan_%", label: "Awan", unit: "%" },
   { key: "arah_angin_derajat", label: "Arah angin", unit: "°" },
-  { key: "rentang_suhu", label: "Rentang suhu", unit: "°C" },
-  { key: "visibility_m", label: "Jarak pandang", unit: "m" },
 ];
 
 const TUJUAN = [
@@ -59,7 +57,10 @@ export default function Overview() {
 
   const corrOption = useMemo(() => {
     if (!data) return {};
-    const { labels, matrix } = data.eda.corr;
+    // Kolom turunan (mis. rentang_suhu) tidak ikut ditampilkan; label memakai nama tampilan variabel
+    const keep = data.eda.corr.labels.map((l, i) => [l, i] as const).filter(([l]) => !HIDDEN_VARS.includes(l));
+    const labels = keep.map(([l]) => VAR_LABEL[l] ?? l);
+    const matrix = keep.map(([, i]) => keep.map(([, j]) => data.eda.corr.matrix[i]![j]!));
     const cells = matrix.flatMap((row, i) => row.map((v, j) => [j, i, v]));
     return {
       ...baseChart,
@@ -147,7 +148,8 @@ export default function Overview() {
   const kat = eda.kategori_cuaca;
   const totalKat = Object.values(kat).reduce((a, b) => a + b, 0);
   const totalMissing = data.columns.reduce((s, c) => s + c.missing, 0);
-  const missingCols = data.columns.filter((c) => c.missing > 0).map((c) => c.nama);
+  const missingCols = data.columns.filter((c) => c.missing > 0).map((c) => VAR_LABEL[c.nama] ?? c.nama);
+  const varColumns = data.columns.filter((c) => c.nama in VAR_LABEL).sort((a, b) => VAR_ORDER.indexOf(a.nama) - VAR_ORDER.indexOf(b.nama));
 
   return (
     <div className="space-y-10">
@@ -207,7 +209,7 @@ export default function Overview() {
         <KpiStrip
           items={[
             { label: "Jumlah baris", value: meta.n_baris.toLocaleString("id-ID") },
-            { label: "Jumlah kolom", value: String(meta.n_kolom) },
+            { label: "Jumlah kolom", value: String(varColumns.length) },
             { label: "Provinsi", value: String(meta.n_provinsi) },
             { label: "Kecamatan", value: meta.n_kecamatan.toLocaleString("id-ID") },
             { label: "Nilai kosong", value: String(totalMissing), hint: totalMissing ? missingCols.join(", ") : "Semua kolom terisi" },
@@ -215,18 +217,16 @@ export default function Overview() {
           ]}
         />
         <Panel>
-          <PanelHeader title="Daftar Variabel" sub="Tipe data, jumlah nilai kosong, dan jumlah nilai unik per kolom" />
+          <PanelHeader title="Daftar Variabel" sub="Nama, deskripsi, dan tipe data tiap variabel" />
           <div className="h-[340px] hide-scroll [&>div]:h-full [&>div]:overflow-auto [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead_tr]:!bg-white/95 [&_thead_tr]:backdrop-blur">
           <Table
             dense
-            head={["Kolom", "Deskripsi", "Tipe", "Kosong", "Unik"]}
-            align={["l", "l", "l", "r", "r"]}
-            rows={data.columns.map((c) => [
-              <code className="font-mono text-[12px] text-brand-700">{c.nama}</code>,
+            head={["Variabel", "Deskripsi", "Tipe data"]}
+            align={["l", "l", "l"]}
+            rows={varColumns.map((c) => [
+              <span className="font-medium text-brand-700">{VAR_LABEL[c.nama]}</span>,
               <span className="text-ink-2">{DICTIONARY[c.nama] ?? "-"}</span>,
-              <span className="text-[12px] text-ink-3">{c.dtype}</span>,
-              c.missing ? <span className="font-medium text-amber-700">{c.missing}</span> : "0",
-              c.unique.toLocaleString("id-ID"),
+              <span className="text-[12px] text-ink-3">{dtypeLabel(c.dtype)}</span>,
             ])}
           />
           </div>

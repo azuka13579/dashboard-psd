@@ -134,4 +134,33 @@ export const DICTIONARY: Record<string, string> = {
   visibility_m: "Jarak pandang (meter)",
 };
 
+/** Nama tampilan kolom dataset (dipakai di Daftar Variabel dan matriks korelasi). */
+export const VAR_LABEL: Record<string, string> = {
+  tanggal: "Tanggal",
+  waktu: "Waktu",
+  provinsi: "Provinsi",
+  kecamatan: "Kecamatan",
+  id_kecamatan: "ID Kecamatan",
+  latitude: "Latitude",
+  longitude: "Longitude",
+  suhu_C: "Suhu",
+  suhu_min_C: "Suhu Minimum",
+  suhu_max_C: "Suhu Maksimum",
+  "kelembapan_%": "Kelembapan",
+  tekanan_hPa: "Tekanan Udara",
+  cuaca: "Cuaca",
+  kecepatan_angin_m_s: "Kecepatan Angin",
+  arah_angin_derajat: "Arah Angin",
+  "tutupan_awan_%": "Tutupan Awan",
+  visibility_m: "Visibility",
+};
+
+/** Urutan kolom yang ditampilkan di Daftar Variabel; kolom turunan tidak ditampilkan. */
+export const VAR_ORDER = Object.keys(VAR_LABEL);
+
+/** Kolom turunan yang tidak ditampilkan di halaman Overview. */
+export const HIDDEN_VARS = ["rentang_suhu", "cuaca_numerik", "kategori_cuaca", "kategori_cuaca_numerik"];
+
+export const dtypeLabel = (d: string) => (d.startsWith("int") || d.startsWith("float") ? "Numerik" : d === "bool" ? "Boolean" : "String");
+
 export const KATEGORI_LABEL: Record<string, string> = { Clear: "Cerah", Clouds: "Berawan", Rain: "Hujan" };
