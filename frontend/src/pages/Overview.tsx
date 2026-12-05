@@ -153,15 +153,15 @@ export default function Overview() {
     <div className="space-y-10">
       <div>
         <PageHeader
-          title="Zonasi Iklim Mikro Kecamatan di Indonesia"
+          title="Zonasi Iklim Kecamatan di Indonesia"
        
         />
         <div className="mb-4">
           <KpiStrip
             items={[
               { label: "Kecamatan dianalisis", value: pre.n_akhir.toLocaleString("id-ID"), hint: `dari ${meta.n_baris.toLocaleString("id-ID")} baris data` },
-              { label: "Provinsi", value: String(meta.n_provinsi) },
-              { label: "Variabel cuaca", value: String(data.features.length), hint: "suhu, kelembapan, tekanan, angin, awan" },
+              { label: "Provinsi", value: String(meta.n_provinsi), hint: `${meta.n_kecamatan.toLocaleString("id-ID")} kecamatan` },
+              { label: "Variabel cuaca", value: String(data.features.length), hint: "Suhu, Kelembapan, Tekanan, Angin..." },
               { label: "Metode", value: "K-Means", hint: "dan interpolasi spasial IDW", accent: "amber" },
               { label: "Waktu pengamatan", value: meta.waktu.slice(0, 5), hint: new Date(meta.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) },
             ]}
@@ -186,21 +186,7 @@ export default function Overview() {
               </p>
             </div>
             <div className="mt-4 border-t border-line-2 pt-3">
-              <p className="mb-2 text-[12px] font-medium text-ink-3">Alur analisis</p>
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[12.5px]">
-                {ALUR.map(([a, b], i) => (
-                  <span key={a} className="inline-flex items-center gap-1.5">
-                    <span title={b} className="rounded-full bg-brand-50 px-2.5 py-0.5 text-brand-700 font-medium">
-                      {a}
-                    </span>
-                    {i < ALUR.length - 1 && (
-                      <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" className="text-ink-3">
-                        <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                  </span>
-                ))}
-              </div>
+          
             </div>
           </Panel>
           <Panel>
@@ -229,7 +215,7 @@ export default function Overview() {
           ]}
         />
         <Panel>
-          <PanelHeader title="Kamus variabel" sub="Tipe data, jumlah nilai kosong, dan jumlah nilai unik per kolom" />
+          <PanelHeader title="Daftar Variabel" sub="Tipe data, jumlah nilai kosong, dan jumlah nilai unik per kolom" />
           <div className="h-[340px] hide-scroll [&>div]:h-full [&>div]:overflow-auto [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead_tr]:!bg-white/95 [&_thead_tr]:backdrop-blur">
           <Table
             dense

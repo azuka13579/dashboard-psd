@@ -15,7 +15,7 @@ export function PanelHeader({ title, sub, right, className = "" }: { title: stri
   return (
     <div className={`mb-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 ${className}`}>
       <div className="min-w-0">
-        <h3 className="text-[14px] font-semibold text-ink">{title}</h3>
+        <h3 className="text-[20px] font-semibold text-ink">{title}</h3>
         {sub && <p className="mt-0.5 text-[12px] text-ink-3">{sub}</p>}
       </div>
       {right}
@@ -28,7 +28,7 @@ export function PanelBar({ title, sub, right }: { title: string; sub?: string; r
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/70 px-5 py-3.5">
       <div className="min-w-0">
-        <h3 className="text-[14px] font-semibold text-ink">{title}</h3>
+        <h3 className="text-[20px] font-semibold text-ink">{title}</h3>
         {sub && <p className="text-[12px] text-ink-3">{sub}</p>}
       </div>
       {right}
@@ -42,7 +42,7 @@ export function PageHeader({ title, desc, right, children, flush }: { title: str
     <div className={flush ? "mb-3" : "mb-5"}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-3xl">
-          <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-ink">{title}</h1>
+          <h1 className="text-[40px] font-bold leading-tight tracking-tight text-ink">{title}</h1>
           {desc && <p className="mt-1 text-[13.5px] leading-relaxed text-ink-3">{desc}</p>}
         </div>
         {right}
@@ -79,7 +79,7 @@ export function KpiStrip({ items }: { items: Kpi[]; tone?: Tone }) {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
       {items.map((k) => (
         <div key={k.label} className="glass relative rounded-2xl px-4 py-3">
-          <p className="text-[12px] font-medium text-ink-3">{k.label}</p>
+          <p className="text-[16px] font-semibold text-ink">{k.label}</p>
           <p className={`tabular mt-1 text-[26px] font-light leading-tight ${k.accent === "amber" ? "text-amber-700" : "text-ink"}`}>
             {k.value}
             {k.unit && <span className="ml-1 text-[12.5px] font-medium text-ink-3">{k.unit}</span>}
