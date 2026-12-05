@@ -19,14 +19,6 @@ const TUJUAN = [
   "Menyusun rekomendasi sektoral (kesehatan, pertanian, kebencanaan) berdasarkan karakter tiap zona.",
 ];
 
-const ALUR = [
-  ["Data mentah", "CSV cuaca per kecamatan"],
-  ["Notebook Python", "EDA, preprocessing, K-Means, evaluasi IDW"],
-  ["SQLite + model.json", "Hasil cluster dan parameter model"],
-  ["API Bun + Elysia", "Filter, peringkat, interpolasi"],
-  ["Dashboard React", "Grafik interaktif dan peta"],
-];
-
 export default function Overview() {
   const { data, error, isLoading } = useMeta();
   const provinces = useProvinces();
