@@ -42,7 +42,7 @@ export function PageHeader({ title, desc, right, children, flush }: { title: str
     <div data-aos="fade-down" className={flush ? "mb-3" : "mb-5"}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-3xl">
-          <h1 className="text-[40px] font-bold leading-tight tracking-tight text-ink">{title}</h1>
+          <h1 className="font-display text-[44px] font-normal leading-tight text-ink">{title}</h1>
           {desc && <p className="mt-1 text-[13.5px] leading-relaxed text-ink-3">{desc}</p>}
         </div>
         {right}
