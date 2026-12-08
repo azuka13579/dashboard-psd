@@ -28,7 +28,7 @@ import matplotlib.pyplot as plt
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
-from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
+from sklearn.metrics import silhouette_score
 from sklearn.neighbors import BallTree
 import shapely
 from shapely.geometry import shape
@@ -312,26 +312,28 @@ pd.DataFrame(X, columns=FEATURES).describe().T[['mean','std','min','max']].round
 
 md("## 4. Modelling: K-Means Clustering")
 code("""
-elbow = []
+# Penentuan K hanya memakai Silhouette Score (rentang -1 sampai 1, makin tinggi makin baik)
+silhouette_k = []
 for k in range(2, 11):
     km = KMeans(n_clusters=k, n_init=20, random_state=RANDOM_STATE).fit(X)
-    elbow.append({'k': k, 'inertia': float(km.inertia_),
-                  'silhouette': float(silhouette_score(X, km.labels_)),
-                  'dbi': float(davies_bouldin_score(X, km.labels_)),
-                  'chi': float(calinski_harabasz_score(X, km.labels_))})
-elbow_df = pd.DataFrame(elbow); elbow_df.round(3)
+    silhouette_k.append({'k': k, 'silhouette': float(silhouette_score(X, km.labels_))})
+sil_df = pd.DataFrame(silhouette_k); sil_df.round(3)
 """)
 code("""
-fig, ax = plt.subplots(1, 2)
-ax[0].plot(elbow_df.k, elbow_df.inertia, marker='o', color='#1F5F8B'); ax[0].set_title('Elbow (Inertia)')
-ax[1].plot(elbow_df.k, elbow_df.silhouette, marker='o', color='#D98E04'); ax[1].set_title('Silhouette Score')
-plt.show()
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.bar(sil_df.k, sil_df.silhouette, color=['#D98E04' if k == 3 else '#C7D3E0' for k in sil_df.k])
+for k, s in zip(sil_df.k, sil_df.silhouette):
+    ax.text(k, s + 0.004, f'{s:.3f}', ha='center', fontsize=8)
+ax.set_xlabel('Jumlah cluster (K)'); ax.set_ylabel('Silhouette score'); ax.set_title('Silhouette Score per K')
+ax.set_xticks(sil_df.k); plt.show()
 """)
 md("""
-**Pemilihan K = 3.** Penurunan inertia mulai melandai setelah K = 3, dengan silhouette
-0,27 (struktur cluster wajar). K = 2 memang punya silhouette tertinggi, tetapi hanya memisahkan
-"panas" dan "sejuk" sehingga kurang informatif. K = 3 menghasilkan tiga zona yang jelas
-dan mudah ditafsirkan.
+**Pemilihan K = 3.** K ditentukan dengan Silhouette Score. K = 2 memiliki silhouette tertinggi,
+tetapi hanya memisahkan kecamatan menjadi "panas" dan "sejuk" sehingga kurang informatif untuk
+rekomendasi. K = 3 dipilih karena silhouette-nya masih wajar (sekitar 0,27, struktur cluster
+cukup terbentuk) sekaligus memisahkan wilayah sejuk menjadi dua karakter berbeda: cerah dan
+berawan/hujan. Untuk K lebih dari 3, silhouette tidak naik berarti sehingga tambahan cluster
+tidak memberi pemisahan yang lebih baik.
 """)
 code("""
 K = 3
@@ -460,9 +462,8 @@ model = {
     'k': K,
     'centroids_scaled': centroids_scaled.tolist(),
     'centroids': scaler.inverse_transform(centroids_scaled).tolist(),
-    'elbow': elbow,
+    'silhouette_k': silhouette_k,
     'silhouette': float(silhouette_score(X, df.cluster)),
-    'dbi': float(davies_bouldin_score(X, df.cluster)),
     'pca_var': pca.explained_variance_ratio_.tolist(),
     'clusters': [{**ci, 'jumlah': int((df.cluster == ci['id']).sum()),
                   'profil': {KEYMAP[f]: float(profile.loc[ci['id'], f]) for f in FEATURES},

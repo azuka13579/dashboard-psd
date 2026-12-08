@@ -12,47 +12,21 @@ export default function Modelling() {
   const m = model.data;
   const pre = meta.data?.preprocessing;
 
-  const elbowOption = useMemo(() => {
-    if (!m) return {};
-    return {
-      ...baseChart,
-      grid: { left: 4, right: 12, top: 16, bottom: 28, containLabel: true },
-      tooltip: { ...baseChart.tooltip, trigger: "axis", formatter: (p: any[]) => `K = ${p[0].name}<br/>Inertia: <b>${fmt(p[0].value, 0)}</b>` },
-      xAxis: { type: "category", data: m.elbow.map((e) => e.k), name: "Jumlah cluster (K)", nameLocation: "middle", nameGap: 26, ...axisStyle },
-      yAxis: { type: "value", ...axisStyle, scale: true },
-      series: [
-        {
-          type: "line",
-          data: m.elbow.map((e) => e.inertia),
-          lineStyle: { width: 2, color: C.navy700 },
-          itemStyle: { color: C.navy700 },
-          symbolSize: 7,
-          markPoint: {
-            symbol: "circle",
-            symbolSize: 15,
-            itemStyle: { color: "transparent", borderColor: C.amber, borderWidth: 2.5 },
-            data: [{ coord: [String(m.k), m.elbow.find((e) => e.k === m.k)!.inertia] }],
-            label: { show: false },
-          },
-        },
-      ],
-    };
-  }, [m]);
-
   const silOption = useMemo(() => {
     if (!m) return {};
     return {
       ...baseChart,
-      grid: { left: 4, right: 12, top: 16, bottom: 28, containLabel: true },
+      grid: { left: 4, right: 12, top: 22, bottom: 28, containLabel: true },
       tooltip: { ...baseChart.tooltip, trigger: "axis", formatter: (p: any[]) => `K = ${p[0].name}<br/>Silhouette: <b>${fmt(p[0].value, 3)}</b>` },
-      xAxis: { type: "category", data: m.elbow.map((e) => e.k), name: "Jumlah cluster (K)", nameLocation: "middle", nameGap: 26, ...axisStyle },
-      yAxis: { type: "value", ...axisStyle, min: 0 },
+      xAxis: { type: "category", data: m.silhouette_k.map((e) => e.k), name: "Jumlah cluster (K)", nameLocation: "middle", nameGap: 26, ...axisStyle },
+      yAxis: { type: "value", name: "Silhouette score", ...axisStyle, min: 0 },
       series: [
         {
           type: "bar",
-          data: m.elbow.map((e) => ({ value: e.silhouette, itemStyle: { color: e.k === m.k ? C.amber : "#C7D3E0" } })),
-          barWidth: 16,
+          data: m.silhouette_k.map((e) => ({ value: e.silhouette, itemStyle: { color: e.k === m.k ? C.amber : "#C7D3E0" } })),
+          barWidth: 22,
           itemStyle: { borderRadius: [3, 3, 0, 0] },
+          label: { show: true, position: "top", fontSize: 10.5, color: C.ink2, formatter: (p: any) => fmt(p.value, 3) },
         },
       ],
     };
@@ -80,6 +54,9 @@ export default function Modelling() {
 
   if (meta.error || model.error) return <ErrorBox error={meta.error ?? model.error} />;
   if (!m || !pre || !meta.data) return <Loading h={600} />;
+
+  // K dengan silhouette tertinggi, sebagai pembanding K yang dipilih
+  const best = m.silhouette_k.reduce((a, b) => (b.silhouette > a.silhouette ? b : a));
 
   const loocv = m.idw.loocv[idwP]!;
   const totalRows = meta.data.meta.n_baris;
@@ -142,61 +119,39 @@ export default function Modelling() {
 
       <Section
         title="Modelling: K-Means Clustering"
-        desc="K-Means mengelompokkan kecamatan berdasarkan jarak Euclidean pada lima fitur yang sudah distandardisasi. Nilai K dipilih dengan metode Elbow dan Silhouette."
+        desc="K-Means mengelompokkan kecamatan berdasarkan jarak Euclidean pada lima fitur yang sudah distandardisasi. Nilai K dipilih dengan Silhouette Score."
       >
         <KpiStrip
           items={[
             { label: "Jumlah cluster", value: String(m.k), unit: "zona" },
             { label: "Silhouette score", value: fmt(m.silhouette, 3), hint: "-1 sampai 1, makin tinggi makin baik" },
-            { label: "Davies-Bouldin", value: fmt(m.dbi, 3), hint: "makin rendah makin baik" },
             { label: "Variansi PCA 2D", value: fmt((m.pca_var[0]! + m.pca_var[1]!) * 100, 0), unit: "%", hint: "dijelaskan PC1 dan PC2" },
           ]}
         />
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <Panel>
-            <PanelHeader title="Metode Elbow" sub="Inertia (within-cluster sum of squares) untuk K = 2 sampai 10" />
-            <Chart option={elbowOption} height={240} />
+            <PanelHeader title="Silhouette score per K" sub="Kualitas pemisahan cluster untuk K = 2 sampai 10. Batang amber adalah K yang dipilih." />
+            <Chart option={silOption} height={260} />
           </Panel>
           <Panel>
-            <PanelHeader title="Silhouette score" sub="Kualitas pemisahan cluster untuk tiap nilai K" />
-            <Chart option={silOption} height={240} />
+            <PanelHeader title="Mengapa K = 3" />
+            <div className="space-y-2.5 text-[13.5px] leading-relaxed text-ink-2">
+              <p>
+                Silhouette score mengukur seberapa mirip sebuah kecamatan dengan anggota cluster-nya sendiri dibanding dengan cluster lain.
+                Nilainya -1 sampai 1, dan makin tinggi berarti cluster makin terpisah dengan jelas.
+              </p>
+              <p>
+                K = {best.k} memang memiliki silhouette tertinggi ({fmt(best.silhouette, 3)}), tetapi hanya memisahkan wilayah panas dan sejuk
+                sehingga kurang informatif untuk rekomendasi.
+              </p>
+              <p>
+                K = 3 dipilih karena silhouette-nya tetap wajar ({fmt(m.silhouette, 3)}) sekaligus memisahkan wilayah sejuk menjadi dua karakter
+                berbeda, yaitu yang cerah dan yang berawan atau hujan. Untuk K lebih dari 3, silhouette tidak naik berarti, jadi tambahan cluster
+                tidak memberi pemisahan yang lebih baik.
+              </p>
+            </div>
           </Panel>
         </div>
-        <Panel>
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
-            <div>
-              <PanelHeader title="Mengapa K = 3" />
-              <div className="space-y-2.5 text-[13.5px] leading-relaxed text-ink-2">
-                <p>
-                  Penurunan inertia terbesar terjadi dari K = 2 ke K = 3, lalu penurunannya terus mengecil. K = 2 memang memiliki silhouette
-                  tertinggi, tetapi hanya memisahkan wilayah panas dan sejuk sehingga kurang informatif.
-                </p>
-                <p>
-                  K = 3 memisahkan wilayah sejuk menjadi dua karakter berbeda, yaitu yang cerah dan yang berawan atau hujan. Pembagian ini relevan
-                  untuk rekomendasi kebencanaan dan pertanian, dengan silhouette yang tetap wajar ({fmt(m.silhouette, 2)}).
-                </p>
-              </div>
-            </div>
-            {/* Tinggi tabel mengikuti teks di sebelahnya; sisanya digulir di dalam kartu */}
-            <div className="h-[280px] lg:h-auto lg:min-h-[220px] lg:[contain:size] hide-scroll [&>div]:h-full [&>div]:overflow-auto [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead_tr]:!bg-white/95 [&_thead_tr]:backdrop-blur">
-            <Table
-              dense
-              head={["K", "Inertia", "Silhouette", "Davies-Bouldin", "Calinski-Harabasz"]}
-              align={["l", "r", "r", "r", "r"]}
-              rows={m.elbow.map((e) => [
-                <span className={e.k === m.k ? "font-semibold text-amber-700" : ""}>
-                  {e.k}
-                  {e.k === m.k ? " (dipilih)" : ""}
-                </span>,
-                fmt(e.inertia, 0),
-                fmt(e.silhouette, 3),
-                fmt(e.dbi, 3),
-                fmt(e.chi, 0),
-              ])}
-            />
-            </div>
-          </div>
-        </Panel>
 
         <Panel>
           <PanelHeader title="Proyeksi PCA hasil cluster" sub="Setiap titik adalah satu kecamatan" right={<ClusterLegend clusters={m.clusters} />} />

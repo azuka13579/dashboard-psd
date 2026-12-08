@@ -17,9 +17,8 @@ export type Model = {
   k: number;
   centroids_scaled: number[][];
   centroids: number[][];
-  elbow: { k: number; inertia: number; silhouette: number; dbi: number; chi: number }[];
+  silhouette_k: { k: number; silhouette: number }[];
   silhouette: number;
-  dbi: number;
   pca_var: number[];
   clusters: {
     id: number;
