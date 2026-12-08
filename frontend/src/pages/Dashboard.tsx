@@ -5,7 +5,6 @@ import { C, CLUSTER_COLORS, METRICS, METRIC_KEYS, axisStyle, baseChart, binIndex
 import { Chart, ClusterDot, ErrorBox, Loading, Panel, PanelBar, PanelHeader, Pill, Ring, Section, Segmented } from "../components/ui";
 import MapView from "../components/MapView";
 
-const RANK_METRICS: MetricKey[] = ["suhu_C", "kecepatan_angin", "kelembapan", "tutupan_awan"];
 const SHORT: Record<MetricKey, string> = { suhu_C: "Suhu", kelembapan: "Lembap", kecepatan_angin: "Angin", tutupan_awan: "Awan", tekanan: "Tekanan" };
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
@@ -773,7 +772,8 @@ function ProvinceTable({ points, names, selected, onSelect }: { points?: Point[]
 function Ranking() {
   const f = useFilters();
   const [order, setOrder] = useState<"top" | "bottom">("top");
-  const metric = RANK_METRICS.includes(f.metric) ? f.metric : "suhu_C";
+  // Peringkat selalu mengikuti metrik yang dipilih di toolbar (termasuk tekanan udara)
+  const metric = f.metric;
   const { data } = useRanking(metric, order, f.provinsi);
   const m = METRICS[metric];
   const max = data ? Math.max(...data.map((r) => Math.abs(r.nilai)), 0.0001) : 1;
@@ -802,7 +802,9 @@ function Ranking() {
       ) : (
         <ol className="-mx-1.5 max-h-[262px] space-y-0.5 overflow-y-auto">
           {data.map((r, i) => {
-            const w = metric === "suhu_C" || metric === "kelembapan" ? ((r.nilai - min * 0.9) / (max - min * 0.9)) * 100 : (r.nilai / max) * 100;
+            // Metrik bernilai besar dan rapat (suhu, kelembapan, tekanan) diskalakan relatif terhadap rentang 10 nilai ini
+            const relative = metric === "suhu_C" || metric === "kelembapan" || metric === "tekanan";
+            const w = relative ? 15 + (85 * (r.nilai - min)) / (Math.max(...data.map((x) => x.nilai)) - min || 1) : (r.nilai / max) * 100;
             return (
               <li key={`${r.kecamatan}-${r.provinsi}`}>
                 <button

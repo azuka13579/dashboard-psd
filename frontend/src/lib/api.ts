@@ -48,9 +48,8 @@ export type Meta = {
 export type ModelInfo = {
   k: number;
   features: MetricKey[];
-  elbow: { k: number; inertia: number; silhouette: number; dbi: number; chi: number }[];
+  silhouette_k: { k: number; silhouette: number }[];
   silhouette: number;
-  dbi: number;
   pca_var: number[];
   clusters: ClusterInfo[];
   centroids: number[][];

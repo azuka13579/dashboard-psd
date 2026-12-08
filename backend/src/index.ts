@@ -43,9 +43,8 @@ const app = new Elysia({ prefix: "/api" })
   .get("/model", () => ({
     k: model.k,
     features: model.features,
-    elbow: model.elbow,
+    silhouette_k: model.silhouette_k,
     silhouette: model.silhouette,
-    dbi: model.dbi,
     pca_var: model.pca_var,
     clusters: model.clusters,
     centroids: model.centroids,

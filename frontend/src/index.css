@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+/* Becaure (DEMO, personal use only) untuk judul halaman */
+@font-face {
+  font-family: "Becaure";
+  src: url("./assets/fonts/Becaure-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /*
   Palet: 3 warna + netral
   - navy  : identitas, teks utama, zona Lembap-Berawan
@@ -9,6 +18,7 @@
 */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Becaure", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   --color-navy-950: #0a1d30;

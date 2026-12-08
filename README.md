@@ -87,7 +87,7 @@ Buka http://localhost:8080. Container web meneruskan `/api` ke `dashboard-api:30
 | Endpoint | Keterangan |
 |---|---|
 | `GET /api/meta` | Info data, kamus kolom, statistik EDA, log preprocessing |
-| `GET /api/model` | Elbow, silhouette, profil cluster, centroid, evaluasi IDW |
+| `GET /api/model` | Silhouette per K, profil cluster, centroid, evaluasi IDW |
 | `GET /api/pca` | Koordinat PCA 2D per kecamatan |
 | `GET /api/provinces` | Rata-rata metrik per provinsi |
 | `GET /api/points?provinsi=` | Titik kecamatan untuk peta |
